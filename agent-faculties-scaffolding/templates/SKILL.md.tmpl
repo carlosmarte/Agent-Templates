@@ -1,0 +1,24 @@
+---
+name: {{skill}}
+description: "{{todo}}: what this skill does and when to use it."
+argument-hint: "[arguments]"
+---
+
+# {{skill}}
+
+{{todo}}: one sentence stating the job, and what the skill must not do.
+
+Request: $ARGUMENTS
+
+1. **{{todo}} first step.** What to do, in the imperative.
+2. **Run.** Put shared logic in `scripts/` beside this file and call it. `<skill-dir>` is the
+   directory holding this file (Claude Code: `${CLAUDE_SKILL_DIR}`):
+
+   ```bash
+   python3 <skill-dir>/scripts/{{skill}}.py <arguments>
+   ```
+
+3. **Reply** with the result. Nothing else.
+
+<!-- Optional frontmatter: `disable-model-invocation: true` for user-invoked-only skills;
+     `allowed-tools: Bash(python3 *)` to pre-approve the script. -->

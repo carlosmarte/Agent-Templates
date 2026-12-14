@@ -1,0 +1,144 @@
+# Install
+
+Installs `{{name}}`:{{#has_skills}} skills {{#skills}}`Skills/{{.}}/` {{/skills}}{{/has_skills}}{{#has_agents}}and agents {{#agents}}`Agents/{{.}}.agent.md` {{/agents}}{{/has_agents}}
+
+Pick the **first** route that applies:
+
+1. [APM](#1-apm) — if `apm` is installed.
+2. [Harness plugin](#2-harness-plugin) — if a supported harness CLI is installed.
+3. [Open standard (`.agents/`)](#3-open-standard-agents) — otherwise.
+
+**Scope.** Install into the current project (relative) by default. Install for the whole user
+account only when asked for a global install (`--global`).
+
+Check what is available:
+
+```bash
+for c in apm claude copilot codex agy; do command -v "$c" >/dev/null && echo "$c: installed"; done
+```
+
+## 1. APM
+
+Uses [`apm.yml`](apm.yml). Deploys the skills and agents to each harness's own folders.
+
+```bash
+# project (default)
+apm install {{slug}}
+
+# global, only when asked
+apm install -g {{slug}}
+```
+
+APM auto-detects harnesses from the folders in the project (`.claude/`, `.github/`, `.cursor/`, …).
+To choose them explicitly, add `--target`, comma-separated:
+
+```bash
+apm install {{slug}} --target claude,copilot,codex
+```
+
+Supported targets: {{targets_code}}. `antigravity`, `hermes` and `grok-bot` are never
+auto-detected and must be named with `--target`. `gemini`, `antigravity`, `hermes` and `grok-bot`
+receive skills only; APM has no agent format for them.
+
+## 2. Harness plugin
+
+Use the section for each harness that is installed.
+
+| Harness | Manifest | Skills | Agents |
+|---|---|---|---|
+| Claude Code | `.claude-plugin/` | yes | {{agent_cell}} |
+| GitHub Copilot CLI | `.github/plugin/` | yes | {{agent_cell}} |
+| Codex | `.codex-plugin/` | yes | no |
+| Cursor | `.cursor-plugin/` | yes | {{agent_cell}} |
+| Antigravity | `.antigravity-plugin/` | yes | no |
+
+### Claude Code
+
+```bash
+# project (default)
+claude plugin marketplace add {{slug}} --scope project
+claude plugin install {{name}}@{{marketplace_name}} --scope project
+
+# global, only when asked
+claude plugin marketplace add {{slug}}
+claude plugin install {{name}}@{{marketplace_name}}
+```
+
+### GitHub Copilot CLI
+
+Copilot plugins are per user; there is no project scope.
+
+```bash
+copilot plugin marketplace add {{slug}}
+copilot plugin install {{name}}@{{marketplace_name}}
+```
+
+To try it in one project without installing, start Copilot with `--plugin-dir <path-to-clone>`.
+
+### Antigravity
+
+```bash
+agy plugin install {{repository}}
+```
+
+### Codex and Cursor
+
+No one-line repo install is confirmed for these. Use [route 3](#3-open-standard-agents); both read
+skills from `.agents/skills/`.
+
+## 3. Open standard (`.agents/`)
+
+Copy the faculty into `.agents/`, then symlink it from each harness folder that exists.
+
+```bash
+SRC={{clone_root}}/{{slug}}
+[ -d "$SRC/.git" ] && git -C "$SRC" pull -q || git clone -q {{repository}}.git "$SRC"
+
+ROOT=.            # project (default). For a global install, only when asked: ROOT="$HOME"
+SKILLS="{{skills_sp}}"
+AGENTS="{{agents_sp}}"
+
+mkdir -p "$ROOT/.agents/skills" "$ROOT/.agents/agents"
+for s in $SKILLS; do rm -rf "$ROOT/.agents/skills/$s"; cp -R "$SRC/Skills/$s" "$ROOT/.agents/skills/$s"; done
+for a in $AGENTS; do cp "$SRC/Agents/$a.agent.md" "$ROOT/.agents/agents/$a.agent.md"; done
+```
+
+Copilot, Cursor, Codex, Gemini, OpenCode, Antigravity and Hermes read skills from
+`.agents/skills/` directly, so skills need no further step for them.
+
+Symlink for the harnesses that use their own folders (`cd "$ROOT"` first, same shell). Only
+harness folders that exist are touched:
+
+```bash
+link() { mkdir -p "$(dirname "$2")" && ln -sfn "$1" "$2"; }
+
+for s in $SKILLS; do
+  if [ -d .claude ]; then link "../../.agents/skills/$s" ".claude/skills/$s"; fi   # Claude Code
+  if [ -d .grok ];   then link "../../.agents/skills/$s" ".grok/skills/$s"; fi     # Grok Build
+done
+for a in $AGENTS; do
+  src="../../.agents/agents/$a.agent.md"
+  if [ -d .claude ];   then link "$src" ".claude/agents/$a.md"; fi          # Claude Code
+  if [ -d .github ];   then link "$src" ".github/agents/$a.agent.md"; fi    # GitHub Copilot
+  if [ -d .cursor ];   then link "$src" ".cursor/agents/$a.md"; fi          # Cursor
+  if [ -d .opencode ]; then link "$src" ".opencode/agents/$a.md"; fi        # OpenCode
+  if [ -d .grok ];     then link "$src" ".grok/agents/$a.md"; fi            # Grok Build
+done
+```
+
+Where a symlink is not possible, use the harness's own recommended path instead:
+
+- **Codex agents** — Codex agents are TOML, so a markdown agent cannot be linked. Install with APM
+  (it converts to `.codex/agents/<name>.toml`) or use the skills alone.
+- **Windows, or a harness that ignores symlinks** — copy the files to the same paths instead of linking.
+- **Global installs** — if a harness keeps user-level files somewhere other than `~/.<harness>/`,
+  copy to the location its documentation gives.
+
+If no harness folder exists, stop after the copy: `.agents/` is the installation.
+
+## Verify
+
+Start a new session in the harness, then:
+
+- {{todo}}: one smoke test per entry point, with the output a working install prints.
+  For example, in Claude Code: `/{{first_skill}} <arguments>` and what it should reply.

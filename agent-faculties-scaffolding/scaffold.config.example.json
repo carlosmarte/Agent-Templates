@@ -1,0 +1,19 @@
+{
+  "_comment": "Copy to <repo>/.scaffolding/scaffold.config.json. Every key is optional; anything omitted is resolved from apm.yml, an existing plugin manifest, git, then defaults. Run `scaffold.py config --target <repo>` to see the resolved values.",
+  "name": "agent-faculties-example",
+  "title": "Agent Faculties: Example",
+  "version": "0.1.0",
+  "description": "Example faculty for coding agents: one sentence saying what the skill and agent do.",
+  "author_name": "Your Name",
+  "author_url": "https://github.com/your-handle",
+  "owner": "your-handle",
+  "repo": "Agent-Faculties-Example",
+  "repository": "https://github.com/your-handle/Agent-Faculties-Example",
+  "license": "MIT",
+  "keywords": ["example", "faculties", "skills", "agents"],
+  "category": "productivity",
+  "marketplace_name": "your-handle",
+  "marketplace_description": "Your Name's agent faculties, as installable Claude Code plugins.",
+  "targets": ["copilot", "claude", "cursor", "codex", "gemini", "opencode", "antigravity", "hermes", "grok-build", "grok-bot"],
+  "clone_root": "/Users/Shared/agent/repos/clone"
+}

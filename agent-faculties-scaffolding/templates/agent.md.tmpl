@@ -1,0 +1,20 @@
+---
+name: {{agent}}
+description: "{{todo}}: what this agent does and exactly when the main conversation should hand work to it."
+tools: Bash
+---
+
+{{todo}}: one sentence stating what you do, and what you do not do.
+
+If you share a script with a skill, use the first skill directory that exists:
+`${CLAUDE_PLUGIN_ROOT}/Skills/{{skill}}`, `.claude/skills/{{skill}}`, `.agents/skills/{{skill}}`,
+`.grok/skills/{{skill}}`, `~/.claude/skills/{{skill}}`.
+
+```bash
+python3 <skill-dir>/scripts/{{skill}}.py <arguments>
+```
+
+- Outside Claude Code, pass the harness name where the script needs it (e.g. `copilot`, `codex`, `cursor`).
+- Use only values you were given; never guess.
+
+Reply with {{todo}}: the exact output the caller needs, nothing more.

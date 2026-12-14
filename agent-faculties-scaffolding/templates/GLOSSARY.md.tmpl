@@ -1,0 +1,31 @@
+# {{title}}
+
+{{todo}}: two sentences. What this faculty lets an agent do, and how the user and the agent share the work.
+
+## Language
+
+**Faculty**:
+A self-contained capability added to an agent harness: a skill, an agent, and any scripts they share. This repo ships one.
+_Avoid_: plugin (that is the packaging), tool
+
+{{#skills}}
+**{{.}} skill**:
+{{todo}}: what `Skills/{{.}}` does, who invokes it (user, model, or both), and when.
+
+{{/skills}}
+{{#agents}}
+**{{.}} agent**:
+{{todo}}: what `Agents/{{.}}.agent.md` does and when the main conversation hands work to it.
+
+{{/agents}}
+**{{todo}} term**:
+One or two sentences. Bold every other glossary term you reference. Add one entry per concept the skills, agents, scripts and stored data rely on.
+_Avoid_: synonyms that must not be used for this term
+
+## Relationships
+
+- {{todo}}: one line per relationship between terms, e.g. "A **Faculty** ships one **X skill** and one **X agent**"
+
+## Flagged ambiguities
+
+- {{todo}}: words used in two senses, each with a "Resolved:" sentence saying which term wins. Delete this line if there are none.
